@@ -10,7 +10,7 @@ from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 
-# --- 設定: URLを変更しました ---
+# --- 設定 ---
 # BBCニュース: 国際（World）トピック
 NEWS_URL = "https://www.bbc.com/japanese/topics/cyx5k201n3qt"
 AI_URL = "https://chatgpt.com/"
@@ -33,17 +33,17 @@ def get_reliable_news():
         main_tag = soup.find('main')
         
         if main_tag:
-             # ページ内のすべてのリンクを取得
-             links = main_tag.find_all('a', href=True)
-             
-             for link in links:
-                 href = link['href']
-                 # 記事詳細ページへのリンク（/japanese/articles/を含む）かつ、
-                 # トピックページ自体のリンクではないものを探す
-                 if '/japanese/articles/' in href:
-                     # 見つかった最初のリンクを「トップニュース」として採用
-                     top_link = link
-                     break
+            # ページ内のすべてのリンクを取得
+            links = main_tag.find_all('a', href=True)
+            
+            for link in links:
+                href = link['href']
+                # 記事詳細ページへのリンク（/japanese/articles/を含む）かつ、
+                # トピックページ自体のリンクではないものを探す
+                if '/japanese/articles/' in href:
+                    # 見つかった最初のリンクを「トップニュース」として採用
+                    top_link = link
+                    break
         
         if top_link:
             title = top_link.get_text(strip=True)
@@ -76,11 +76,7 @@ def get_reliable_news():
         return None
 
 def automate_chatgpt_undetected(news_content):
-    """ ChatGPT自動化処理（変更なし） """
-    if not news_content:
-        return
-
-    print("Bot検知回避モードでブラウザを起動中...")
+    """ ChatGPT自動化処理 """
     
     options = uc.ChromeOptions()
     
@@ -93,14 +89,12 @@ def automate_chatgpt_undetected(news_content):
         return
 
     try:
-        print(f"\nブラウザで {AI_URL} を開きます...")
         driver.get(AI_URL)
 
         # ページ読み込み待機
         time.sleep(random.uniform(3, 5))
 
         wait = WebDriverWait(driver, 20)
-        print("入力欄を探しています...")
 
         try:
             input_box = wait.until(EC.presence_of_element_located((By.ID, "prompt-textarea")))
@@ -123,7 +117,6 @@ def automate_chatgpt_undetected(news_content):
             if i < len(lines) - 1:
                 input_box.send_keys(Keys.SHIFT, Keys.ENTER)
         
-        print("入力完了。少し待機してから送信します。")
         time.sleep(1.5)
 
         # 送信ボタンクリック処理
@@ -131,12 +124,9 @@ def automate_chatgpt_undetected(news_content):
             send_button = driver.find_element(By.CSS_SELECTOR, 'button[data-testid="send-button"]')
             if send_button.is_enabled():
                 send_button.click()
-                print("送信ボタンをクリックしました。")
             else:
-                print("ボタン無効。Enterキーを使用します。")
                 input_box.send_keys(Keys.ENTER)
         except:
-            print("ボタン見つからず。Enterキーを使用します。")
             input_box.send_keys(Keys.ENTER)
 
         print("\n--------------------------------------------------")
